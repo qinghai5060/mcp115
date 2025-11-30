@@ -1,0 +1,376 @@
+{
+  "name": "115网盘 MCP 协议服务器",
+  "description": "通过MCP协议访问115网盘的文件管理功能",
+  "version": "1.0.0",
+  "server": {
+    "url": "http://localhost:8080",
+    "endpoint": "/api/mcp",
+    "timeout": 60000,
+    "retry_count": 3
+  },
+  "auth": {
+    "type": "session_based",
+    "login_command": "115.login",
+    "logout_command": "115.logout",
+    "token_command": "115.get_token"
+  },
+  "commands": {
+    "auth": [
+      {
+        "name": "115.login",
+        "description": "登录115网盘账号",
+        "parameters": {
+          "username": "用户名",
+          "password": "密码",
+          "auto_refresh": "是否自动刷新会话（可选）"
+        },
+        "required": ["username", "password"]
+      },
+      {
+        "name": "115.logout",
+        "description": "退出当前登录会话",
+        "parameters": {
+          "session_id": "会话ID"
+        },
+        "required": ["session_id"]
+      },
+      {
+        "name": "115.get_token",
+        "description": "获取访问令牌",
+        "parameters": {
+          "session_id": "会话ID"
+        },
+        "required": ["session_id"]
+      }
+    ],
+    "files": [
+      {
+        "name": "115.list_files",
+        "description": "列出指定目录下的文件",
+        "parameters": {
+          "session_id": "会话ID",
+          "parent_id": "父目录ID，默认为根目录",
+          "page": "页码，默认1",
+          "page_size": "每页大小，默认50",
+          "sort_by": "排序字段：name、size、modify_time",
+          "sort_order": "排序顺序：asc、desc"
+        },
+        "required": ["session_id"]
+      },
+      {
+        "name": "115.search_files",
+        "description": "搜索文件",
+        "parameters": {
+          "session_id": "会话ID",
+          "keyword": "搜索关键词",
+          "parent_id": "父目录ID（可选）",
+          "file_type": "文件类型（可选）",
+          "page": "页码，默认1",
+          "page_size": "每页大小，默认50",
+          "sort_by": "排序字段",
+          "sort_order": "排序顺序"
+        },
+        "required": ["session_id", "keyword"]
+      },
+      {
+        "name": "115.get_file_info",
+        "description": "获取文件详细信息",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_id": "文件ID"
+        },
+        "required": ["session_id", "file_id"]
+      },
+      {
+        "name": "115.get_file_list",
+        "description": "批量获取文件信息",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_ids": "文件ID列表"
+        },
+        "required": ["session_id", "file_ids"]
+      }
+    ],
+    "upload": [
+      {
+        "name": "115.upload_file",
+        "description": "上传文件到115网盘",
+        "parameters": {
+          "session_id": "会话ID",
+          "local_path": "本地文件路径",
+          "remote_dir": "远程目录ID",
+          "file_name": "文件名（可选）",
+          "quick_upload": "是否使用快速上传（可选）"
+        },
+        "required": ["session_id", "local_path", "remote_dir"]
+      },
+      {
+        "name": "115.quick_upload",
+        "description": "快速上传（秒传）文件",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_name": "文件名",
+          "file_size": "文件大小",
+          "remote_dir": "远程目录ID",
+          "md5": "MD5值（可选）",
+          "sha1": "SHA1值（可选）",
+          "local_path": "本地文件路径（可选）"
+        },
+        "required": ["session_id", "file_name", "file_size", "remote_dir"]
+      },
+      {
+        "name": "115.create_upload_task",
+        "description": "创建分片上传任务",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_name": "文件名",
+          "file_size": "文件大小",
+          "remote_dir": "远程目录ID",
+          "chunk_size": "分片大小（可选）",
+          "total_chunks": "总片数（可选）",
+          "md5": "MD5值（可选）"
+        },
+        "required": ["session_id", "file_name", "file_size", "remote_dir"]
+      },
+      {
+        "name": "115.upload_by_chunk",
+        "description": "分片上传文件",
+        "parameters": {
+          "session_id": "会话ID",
+          "task_id": "任务ID",
+          "chunk_index": "分片索引",
+          "chunk_data": "分片数据（Base64编码，可选）",
+          "chunk_path": "分片文件路径（可选）",
+          "total_chunks": "总片数"
+        },
+        "required": ["session_id", "task_id", "chunk_index", "total_chunks"]
+      },
+      {
+        "name": "115.get_upload_status",
+        "description": "获取上传状态",
+        "parameters": {
+          "session_id": "会话ID",
+          "task_id": "任务ID（可选）"
+        },
+        "required": ["session_id"]
+      }
+    ],
+    "download": [
+      {
+        "name": "115.download_file",
+        "description": "下载文件",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_id": "文件ID",
+          "save_path": "保存路径",
+          "file_name": "文件名（可选）",
+          "timeout": "超时时间（可选）"
+        },
+        "required": ["session_id", "file_id", "save_path"]
+      },
+      {
+        "name": "115.get_download_link",
+        "description": "获取文件下载链接",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_id": "文件ID",
+          "expires_in": "过期时间（可选）",
+          "need_ua": "是否需要User-Agent（可选）"
+        },
+        "required": ["session_id", "file_id"]
+      },
+      {
+        "name": "115.download_shared_file",
+        "description": "下载分享文件",
+        "parameters": {
+          "session_id": "会话ID（可选）",
+          "share_code": "分享码",
+          "share_password": "分享密码（可选）",
+          "file_id": "文件ID（可选）",
+          "save_path": "保存路径（可选）",
+          "save_to_cloud": "是否保存到云盘（可选）",
+          "target_dir": "云盘目标目录（可选）"
+        },
+        "required": ["share_code"]
+      },
+      {
+        "name": "115.get_download_status",
+        "description": "获取下载状态",
+        "parameters": {
+          "session_id": "会话ID",
+          "task_id": "任务ID（可选）",
+          "file_id": "文件ID（可选）"
+        },
+        "required": ["session_id"]
+      }
+    ],
+    "operations": [
+      {
+        "name": "115.create_directory",
+        "description": "创建目录",
+        "parameters": {
+          "session_id": "会话ID",
+          "parent_id": "父目录ID（可选）",
+          "dir_name": "目录名称"
+        },
+        "required": ["session_id", "dir_name"]
+      },
+      {
+        "name": "115.delete_files",
+        "description": "删除文件或目录",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_ids": "文件ID列表",
+          "recursive": "是否递归删除（可选）"
+        },
+        "required": ["session_id", "file_ids"]
+      },
+      {
+        "name": "115.rename_file",
+        "description": "重命名文件或目录",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_id": "文件ID",
+          "new_name": "新名称"
+        },
+        "required": ["session_id", "file_id", "new_name"]
+      },
+      {
+        "name": "115.move_files",
+        "description": "移动文件或目录",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_ids": "文件ID列表",
+          "target_id": "目标目录ID",
+          "overwrite": "是否覆盖同名文件（可选）"
+        },
+        "required": ["session_id", "file_ids", "target_id"]
+      },
+      {
+        "name": "115.copy_files",
+        "description": "复制文件或目录",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_ids": "文件ID列表",
+          "target_id": "目标目录ID",
+          "overwrite": "是否覆盖同名文件（可选）"
+        },
+        "required": ["session_id", "file_ids", "target_id"]
+      }
+    ],
+    "info": [
+      {
+        "name": "115.get_user_info",
+        "description": "获取用户信息",
+        "parameters": {
+          "session_id": "会话ID"
+        },
+        "required": ["session_id"]
+      },
+      {
+        "name": "115.get_space_info",
+        "description": "获取存储空间信息",
+        "parameters": {
+          "session_id": "会话ID"
+        },
+        "required": ["session_id"]
+      },
+      {
+        "name": "115.get_categories",
+        "description": "获取文件分类",
+        "parameters": {
+          "session_id": "会话ID"
+        },
+        "required": ["session_id"]
+      }
+    ],
+    "share": [
+      {
+        "name": "115.create_share",
+        "description": "创建文件分享",
+        "parameters": {
+          "session_id": "会话ID",
+          "file_ids": "文件ID列表",
+          "password": "分享密码（可选）",
+          "expire_time": "过期时间（小时，可选）",
+          "download_count": "最大下载次数（可选）",
+          "description": "分享描述（可选）"
+        },
+        "required": ["session_id", "file_ids"]
+      },
+      {
+        "name": "115.get_share_info",
+        "description": "获取分享信息",
+        "parameters": {
+          "session_id": "会话ID",
+          "share_code": "分享码"
+        },
+        "required": ["session_id", "share_code"]
+      },
+      {
+        "name": "115.list_shared_files",
+        "description": "列出分享中的文件",
+        "parameters": {
+          "session_id": "会话ID（可选）",
+          "share_code": "分享码",
+          "share_password": "分享密码（可选）",
+          "parent_id": "父目录ID（可选）",
+          "page": "页码（可选）",
+          "page_size": "每页大小（可选）"
+        },
+        "required": ["share_code"]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "登录115网盘",
+      "description": "使用用户名和密码登录115网盘",
+      "command": "115.login",
+      "parameters": {
+        "username": "your_username",
+        "password": "your_password"
+      }
+    },
+    {
+      "title": "列出根目录文件",
+      "description": "查看云盘中的所有文件和目录",
+      "command": "115.list_files",
+      "parameters": {
+        "session_id": "{session_id}",
+        "page": 1,
+        "page_size": 50
+      }
+    },
+    {
+      "title": "上传文件",
+      "description": "将本地文件上传到云盘",
+      "command": "115.upload_file",
+      "parameters": {
+        "session_id": "{session_id}",
+        "local_path": "/path/to/local/file.txt",
+        "remote_dir": "根目录ID",
+        "file_name": "uploaded_file.txt"
+      }
+    },
+    {
+      "title": "下载文件",
+      "description": "从云盘下载文件到本地",
+      "command": "115.download_file",
+      "parameters": {
+        "session_id": "{session_id}",
+        "file_id": "文件ID",
+        "save_path": "/path/to/save/file.txt"
+      }
+    }
+  ],
+  "prompts": [
+    "请帮我登录115网盘",
+    "查看我115网盘根目录下的所有文件",
+    "搜索115网盘中包含'重要'的文件",
+    "将本地的报告上传到115网盘",
+    "下载115网盘中的最新备份文件",
+    "创建一个新的文件夹存储项目资料",
+    "分享115网盘中的文档给同事"
+  ]
+}
